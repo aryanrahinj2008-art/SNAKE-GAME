@@ -44,4 +44,19 @@ function tick(r,d){
     for(;k<s.body.length&&total<s.len*7;k++)total+=Math.hypot(s.body[k].x-s.body[k-1].x,s.body[k].y-s.body[k-1].y);
     s.body.length=k;
     r.food=r.food.filter(f=>{if(Math.hypot(f.x-s.x,f.y-s.y)<26){s.len+=f.v;return false}return true});
-    const hit=s.safe<=0&&r.s.find(o=>o!==s&&o.alive&&o.body.some(p=>Math
+    const hit=s.safe<=0&&r.s.find(o=>o!==s&&o.alive&&o.body.some(p=>Math.hypot(p.x-s.x,p.y-s.y)<18));
+    if(Math.abs(s.x)>A||Math.abs(s.y)>A||hit){die(r,s);if(hit)hit.kills=(hit.kills||0)+1}
+  }
+  while(r.food.length<FOOD)pellet(r);
+}
+setInterval(()=>{
+  for(const r of rooms){
+    tick(r,.05);
+    const s=r.s.map(o=>[Math.round(o.x),Math.round(o.y),+o.a.toFixed(2),o.len|0,o.alive?1:0]);
+    for(const p of r.s){
+      if(!p.ws||p.ws.readyState!==1)continue;
+      const f=r.food.filter(f=>Math.abs(f.x-p.x)<1100&&Math.abs(f.y-p.y)<900).map(f=>[Math.round(f.x),Math.round(f.y),f.v,f.c]);
+      p.ws.send(JSON.stringify({me:p.i,k:p.kills||0,s,f}));
+    }
+  }
+},50);
